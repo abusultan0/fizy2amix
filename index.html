@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيف الفيزياء القديم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #f4e4bc;
+            --paper-texture: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            --ink-color: #2c241b;
+            --ink-faded: #5c4d3c;
+            --accent-sepia: #8b4513;
+            --highlight: #e6d2aa;
+            --border-style: 2px solid #2c241b;
+        }
+
+        body {
+            background-color: #e0d0b0;
+            background-image: var(--paper-texture);
+            font-family: 'Amiri', 'Courier New', serif;
+            color: var(--ink-color);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .newspaper-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            background-image: var(--paper-texture);
+            border: 1px solid #4a3b2a;
+            box-shadow: 
+                10px 10px 20px rgba(0,0,0,0.4),
+                inset 0 0 60px rgba(0,0,0,0.1);
+            padding: 40px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .newspaper-container::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: 0; width: 100%; height: 10px;
+            background: linear-gradient(135deg, transparent 50%, var(--paper-bg) 50%),
+                        linear-gradient(45deg, var(--paper-bg) 50%, transparent 50%);
+            background-size: 20px 20px;
+        }
+
+        /* --- الهيدر --- */
+        .headline {
+            text-align: center;
+            border-bottom: 4px double var(--ink-color);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            font-weight: 900;
+        }
+
+        .sub-headline {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--ink-color);
+            border-bottom: 1px solid var(--ink-color);
+            padding: 5px 0;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* --- شاشة البداية (القائمة) --- */
+        #startScreen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .menu-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-decoration: underline;
+            text-decoration-style: wavy;
+        }
+
+        .menu-btn {
+            display: block;
+            width: 80%;
+            margin: 15px auto;
+            padding: 15px;
+            font-size: 1.5rem;
+            background: transparent;
+            border: 3px solid var(--ink-color);
+            color: var(--ink-color);
+            font-family: 'Amiri', serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 5px 5px 0 rgba(44, 36, 27, 0.2);
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.02);
+            background-color: rgba(44, 36, 27, 0.05);
+            box-shadow: 7px 7px 0 rgba(44, 36, 27, 0.3);
+        }
+
+        .menu-desc {
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            color: var(--ink-faded);
+        }
+
+        /* --- واجهة الاختبار --- */
+        #quizInterface {
+            display: none; /* مخفي في البداية */
+        }
+
+        .controls-panel {
+            background: rgba(0,0,0,0.05);
+            border: 2px dashed var(--ink-color);
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .retro-btn {
+            background: transparent;
+            border: 2px solid var(--ink-color);
+            color: var(--ink-color);
+            padding: 8px 15px;
+            font-family: 'Amiri', serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 3px 3px 0px var(--ink-color);
+        }
+
+        .retro-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0px var(--ink-color);
+            background-color: rgba(139, 69, 19, 0.1);
+        }
+
+        /* --- بطاقات الأسئلة --- */
+        .article-card {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--ink-color);
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-tag {
+            font-size: 0.8rem;
+            background: var(--ink-faded);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .q-number {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            background: var(--ink-color);
+            color: var(--paper-bg);
+            padding: 2px 8px;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .q-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media(min-width: 600px) {
+            .options-list { grid-template-columns: 1fr 1fr; }
+        }
+
+        .opt-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border: 1px solid var(--ink-faded);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .opt-label::before {
+            content: '';
+            width: 15px; height: 15px;
+            border: 2px solid var(--ink-color);
+            margin-left: 10px;
+            display: inline-block;
+            background: transparent;
+        }
+
+        .opt-label:hover { background-color: rgba(0,0,0,0.05); }
+
+        .opt-label.checked::before {
+            background-color: var(--ink-color);
+            box-shadow: inset 0 0 0 2px var(--paper-bg);
+        }
+
+        .opt-label.correct {
+            border: 2px solid #2e7d32;
+            background-color: rgba(46, 125, 50, 0.1);
+            color: #1b5e20;
+        }
+        
+        .opt-label.correct::after {
+            content: '✔';
+            position: absolute;
+            left: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .opt-label.wrong {
+            border: 2px solid #c62828;
+            background-color: rgba(198, 40, 40, 0.1);
+            color: #b71c1c;
+            text-decoration: line-through;
+        }
+
+        .opt-label.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* --- تأثير الغبار --- */
+        .dust-particle {
+            position: absolute;
+            background: #8b6c42;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: puff 0.8s ease-out forwards;
+            z-index: 10;
+        }
+
+        @keyframes puff {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
+        }
+
+        /* ختم النتيجة */
+        .result-stamp {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-10deg);
+            border: 5px solid #c62828;
+            color: #c62828;
+            padding: 20px 40px;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: rgba(244, 228, 188, 0.9);
+            mix-blend-mode: multiply;
+            z-index: 100;
+            animation: stampIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 0 4px inset #c62828;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 36, 27, 0.8);
+            z-index: 99;
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="newspaper-container">
+    <div class="headline">
+        <h1>الفيزياء الكلاسيكية</h1>
+        <div class="sub-headline">
+            <span>العدد: المراجعة النهائية</span>
+            <span>التاريخ: 2026</span>
+            <span>الثمن: 5 قروش</span>
+        </div>
+    </div>
+
+    <div id="startScreen">
+        <div class="menu-title">اختر نوع الاختبار</div>
+        
+        <button class="menu-btn" onclick="startQuiz('mix')">
+            كوكتيل (Mix)
+            <span class="menu-desc">شامل: تعاريف + مسائل + صح وخطأ</span>
+        </button>
+
+        <button class="menu-btn" onclick="startQuiz('problems')">
+            أسئلة مقالي (مسائل)
+            <span class="menu-desc">المسائل الحسابية من الصور فقط</span>
+        </button>
+
+        <button class="menu-btn" onclick="startQuiz('definitions')">
+            التعاريف
+            <span class="menu-desc">التعاريف من الصور فقط</span>
+        </button>
+    </div>
+
+    <div id="quizInterface">
+        <div class="controls-panel">
+            <button class="retro-btn" onclick="returnToMenu()">عودة للقائمة</button>
+            <div class="score-box">النتيجة: <span id="scoreDisplay">0</span></div>
+            <button class="retro-btn" onclick="shuffleAndRestart()">إعادة خلط</button>
+        </div>
+
+        <div id="quizContent">
+            </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeResult()"></div>
+<div class="result-stamp" id="resultStamp">ناجح</div>
+
+<script>
+    // --- قاعدة البيانات ---
+    // التصنيفات:
+    // 'def': التعاريف الحصرية من الصور (فقط هذه تظهر عند اختيار التعاريف)
+    // 'prob': المسائل الحسابية الحصرية من الصور (فقط هذه تظهر عند اختيار المقالي)
+    // 'mix_only': أسئلة عامة وصح وخطأ (تظهر فقط في الكوكتيل لزيادة التنوع)
+
+    const fullDB = [
+        // --- 1. التعاريف الحصرية (من الصور المرفقة فقط) ---
+        { q: "هو الوسط الذي لا ينفذ الضوء من خلاله ويعكس بعض الضوء (مثل الحديد والخشب):", options: ["الوسط المعتم", "الوسط الشفاف", "الوسط شبه الشفاف", "الفراغ"], a: 0, cat: 'def' }, //
+        { q: "هو الوسط الذي يمر الضوء من خلاله (مثل الزجاج والهواء):", options: ["الوسط الشفاف", "الوسط المعتم", "الوسط شبه الشفاف", "المرآة"], a: 0, cat: 'def' }, //
+        { q: "هو الوسط الذي ينفذ الضوء من خلاله لكن لا يسمح برؤية الأجسام بوضوح:", options: ["الوسط شبه الشفاف", "الوسط الشفاف", "الوسط المعتم", "الظل"], a: 0, cat: 'def' }, //
+        { q: "هو معدل انبعاث الطاقة من المصدر الضوئي:", options: ["التدفق الضوئي", "الاستضاءة", "شدة الإضاءة", "الحيود"], a: 0, cat: 'def' }, //
+        { q: "معدل اصطدام الضوء بوحدة المساحات للسطح:", options: ["الاستضاءة", "التدفق الضوئي", "التردد", "الطول الموجي"], a: 0, cat: 'def' }, //
+        { q: "القوة مقسومة على المساحة:", options: ["الضغط", "القوة", "الشغل", "الكثافة"], a: 0, cat: 'def' }, //
+        { q: "الغاز الذي تنطبق عليه قوانين الغازات دائماً تحت أي ضغط وعند أي درجة حرارة:", options: ["الغاز المثالي", "الغاز الحقيقي", "البلازما", "المائع"], a: 0, cat: 'def' }, //
+        { q: "عدد اهتزازات قيمة الضغط في الثانية الواحدة هو:", options: ["التردد", "الزمن الدوري", "الطول الموجي", "السعة"], a: 0, cat: 'def' }, //
+        { q: "المسافة بين مركزي ضغط مرتفع أو منخفض متتاليين تسمى:", options: ["الطول الموجي", "التردد", "التردد الأساسي", "سعة الموجة"], a: 0, cat: 'def' }, //
+        { q: "أقل تردد يحدث رنيناً في الأعمدة الهوائية يسمى:", options: ["التردد الأساسي", "التردد الثانوي", "إيقاع", "نغمة توافقية"], a: 0, cat: 'def' }, //
+
+
+        // --- 2. المسائل الحسابية الحصرية (من الصور المرفقة فقط) ---
+        { q: "استضاءة سطح تبعد 2.50m عن مصباح تدفقه 1750lm تساوي:", options: ["22.3 lx", "1750 lx", "700 lx", "40 lx"], a: 0, cat: 'prob' }, //
+        { q: "تعد كراسي أطباء الأسنان أمثلة على أنظمة الرفع الهيدروليكية. إذا كان الكرسي يزن 1600N ويرتكز على مكبس مساحة مقطعه 1440cm²، فما مقدار القوة في المكبس الصغير الذي مساحته 72cm²؟", options: ["80 N", "160 N", "800 N", "8 N"], a: 0, cat: 'prob' }, //
+        { q: "إذا كان الضغط الجوي عند مستوى سطح البحر يساوي 1.0x10⁵ Pa، فما مقدار القوة المؤثرة في سطح مكتب طوله 152cm وعرضه 76cm؟", options: ["1.2 x 10⁵ N", "1.0 x 10⁵ N", "2.5 x 10⁵ N", "0.5 x 10⁵ N"], a: 0, cat: 'prob' }, //
+        { q: "يجلس طفل وزنه 364N على كرسي ثلاثي الأرجل يزن 41N، بحيث تلامس قواعد الأرجل سطح الأرض على مساحة مقدارها 19.3cm². متوسط الضغط يساوي تقريباً:", options: ["2.1 x 10² kPa", "405 kPa", "12.9 kPa", "100 kPa"], a: 0, cat: 'prob' }, //
+        { q: "يستخدم خزان غاز هيليوم ضغطه 15.5x10⁶ Pa، حجمه 0.020m³، درجة حرارته 293K لنفخ بالون عند 1.00 atm و 323K. الحجم الجديد:", options: ["3.4 m³", "0.33 m³", "1.5 m³", "10 m³"], a: 0, cat: 'prob' }, //
+        { q: "ثابت النابض (k) الذي استطال 18cm عندما عُلّق بنهايته كيس بطاطس وزنه 56N يساوي:", options: ["310 N/m", "100 N/m", "10 N/m", "560 N/m"], a: 0, cat: 'prob' }, //
+        { q: "طاقة الوضع المرونية المختزنة في نابض ثابته 310N/m واستطال مسافة 0.18m تساوي:", options: ["5.0 J", "10 J", "2.5 J", "50 J"], a: 0, cat: 'prob' }, //
+        { q: "إذا كان الزمن الدوري لبندول طوله 0.75m يساوي 1.8s على سطح كوكب، فإن تسارع الجاذبية g يساوي تقريباً:", options: ["9.1 m/s²", "9.8 m/s²", "5.5 m/s²", "1.6 m/s²"], a: 0, cat: 'prob' }, //
+        { q: "وضع جسم على بعد 36.0cm أمام مرآة مقعرة بعدها البؤري 16.0cm، فإن بعد الصورة يساوي:", options: ["28.8 cm", "52 cm", "20 cm", "10 cm"], a: 0, cat: 'prob' }, //
+        { q: "تنتقل موجة صوتية ترددها 2280Hz وطولها الموجي 0.655m في وسط غير معروف. سرعة الموجة تساوي:", options: ["1490 m/s", "340 m/s", "2280 m/s", "0.65 m/s"], a: 0, cat: 'prob' }, //
+        { q: "إذا وضعت صحيفة على بعد 6.0cm من عدسة محدبة بعدها البؤري 20.0cm، فأوجد بعد الصورة المتكونة لها:", options: ["-8.57 cm", "8.57 cm", "4.5 cm", "-4.5 cm"], a: 0, cat: 'prob' }, //
+
+        
+        // --- 3. بقية الأسئلة العامة (تظهر فقط في Mix) ---
+        { q: "المسافة بين بطنين متتالين أو عقدتين متتالين تساوي:", options: ["ربع طول موجة", "نصف طول موجة", "موجة كاملة", "موجة ونصف"], a: 2, cat: 'mix_only' },
+        { q: "الزمن الدوري هو الزمن الذي يحتاج إليه الجسم ليكمل دورة كاملة من الحركة ذهاباً وإياباً.", options: ["صح", "خطأ"], a: 0, cat: 'mix_only' },
+        { q: "الموجة هي اضطراب يحمل الطاقة خلال المادة أو الفراغ.", options: ["صح", "خطأ"], a: 0, cat: 'mix_only' },
+        { q: "النقاط السفلية في الموجة تسمى قمة الموجة.", options: ["صح", "خطأ"], a: 1, cat: 'mix_only' },
+        { q: "المسافة بين قمتين متتاليتين أو قاعين متتاليين تساوي الطول الموجي.", options: ["صح", "خطأ"], a: 0, cat: 'mix_only' },
+        { q: "الخط الذي يمثل الموجة في بعدين يسمى مقدمة الموجة.", options: ["صح", "خطأ"], a: 0, cat: 'mix_only' },
+        { q: "نمط مكون من حزم مضيئة وأخرى معتمة:", options: ["الحيود", "الاستقطاب", "الانعكاس", "أهداب التداخل"], a: 3, cat: 'mix_only' },
+        { q: "الجهاز الذي تقاس به الأطوال الموجية للضوء باستخدام محزوز الحيود يسمى:", options: ["تلغراف", "المطياف", "المصباح", "الجلفانوميتر"], a: 1, cat: 'mix_only' },
+        { q: "مادة ليست من العوازل:", options: ["الزجاج", "البلاستيك", "الحديد", "الخشب الجاف"], a: 2, cat: 'mix_only' },
+        { q: "تسمى عملية شحن الجسم دون ملامسته الشحن بـ:", options: ["الحث", "التوصيل", "التأريض", "الكشاف"], a: 0, cat: 'mix_only' },
+        { q: "وحدة قياس السعة الكهربائية:", options: ["نيوتن", "كولوم", "فولت", "فاراد"], a: 3, cat: 'mix_only' },
+        { q: "وحدة قياس فرق الجهد الكهربائي:", options: ["الأمبير", "الفولت", "كولوم", "متر"], a: 1, cat: 'mix_only' },
+        { q: "أثبت كولوم أن القوة الكهربائية تتناسب ...... مع مربع المسافة بين مركزيهما:", options: ["طردياً", "عكسياً", "طردياً مع مربع", "عكسياً مع مربع"], a: 3, cat: 'mix_only' },
+        { q: "عملية توصيل جسم بالأرض للتخلص من الشحنات الفائضة:", options: ["كشاف كهربائي", "التأريض", "قوة كهربائية", "شحنة كهربائية"], a: 1, cat: 'mix_only' },
+        { q: "مواد سائلة أو غازية تتدفق وليس لها شكل محدد هي؟", options: ["المواد الصلبة", "الموائع", "الغاز المثالي", "الغاز الحقيقي"], a: 1, cat: 'mix_only' },
+        { q: "وحدة قياس الضغط هي الباسكال وتكافئ:", options: ["N.m", "N/m²", "N/m", "N/2m"], a: 1, cat: 'mix_only' },
+        { q: "عند ثبوت الضغط فإن حجم عينة من الغاز تتناسب طردياً مع درجة الحرارة المطلقة، هذا نص قانون:", options: ["بويل", "شارلز", "باسكال", "نيوتن"], a: 1, cat: 'mix_only' },
+        { q: "خاصية للمواد في جميع حالاتها تسبب تمدد المادة فتصبح أقل كثافة عند التسخين:", options: ["التمدد الحراري", "عدد أفوجادرو", "باسكال", "البلازما"], a: 0, cat: 'mix_only' },
+        { q: "من التطبيقات على التمدد الحراري:", options: ["عجلات الدراجة", "الدم في الجسم", "عقارب الساعة", "هواء داخل الغرفة"], a: 3, cat: 'mix_only' },
+        { q: "تؤثر الجزيئات بعضها في بعض بقوى تجاذب كهرومغناطيسية، تؤثر هذه القوى في سلوك الموائع:", options: ["قوى التماسك", "قوى التلاصق", "قوى الجاذبية", "قوى نووية"], a: 0, cat: 'mix_only' },
+        { q: "مقياس للاحتكاك الداخلي للسوائل:", options: ["الخاصية الشعرية", "اللزوجة", "خاصية التوتر السطحي", "قوى التلاصق"], a: 1, cat: 'mix_only' },
+        { q: "قوى تجاذب كهرومغناطيسية تؤثر بين جزيئات المواد المختلفة:", options: ["الخاصية الشعرية", "اللزوجة", "خاصية التوتر السطحي", "قوى التلاصق"], a: 3, cat: 'mix_only' },
+        { q: "يعتمد المكبس الهيدروليكي على مبدأ:", options: ["برنولي", "أرخميدس", "باسكال", "نيوتن"], a: 2, cat: 'mix_only' },
+        { q: "من العوامل المؤثرة على ضغط الموائع:", options: ["العمق", "الكثافة", "تسارع الجاذبية", "جميع ما سبق"], a: 3, cat: 'mix_only' },
+        { q: "عندما تزداد سرعة المائع يقل ضغطه، هذا نص مبدأ:", options: ["مبدأ برنولي", "مبدأ أرخميدس", "قانون نيوتن", "مبدأ باسكال"], a: 0, cat: 'mix_only' },
+        { q: "هي قدرة الأجسام الصلبة على العودة إلى شكلها الأصلي عندما يزول تأثير القوى الخارجية:", options: ["المواد الصلبة البلورية", "المواد الصلبة غير البلورية", "المواد السائلة اللزجة", "مرونة المواد الصلبة"], a: 3, cat: 'mix_only' },
+        { q: "يتأثر مقدار التمدد الطولي للأجسام الصلبة بـ:", options: ["نوع مادة الجسم", "طول الجسم", "تغير درجة الحرارة", "جميع ما سبق"], a: 3, cat: 'mix_only' },
+        { q: "الحركات التي تتكرر في دورة منتظمة أمثلة على الحركة:", options: ["الدورية", "الدورانية", "الخطية", "الدائرية"], a: 0, cat: 'mix_only' },
+        { q: "اضطراب ينتقل في اتجاه حركة الموجة نفسها والموجات الصوتية مثال عليها:", options: ["موجات طولية", "موجات كهرومغناطيسية", "موجات مستعرضة", "موجات موقوفة"], a: 0, cat: 'mix_only' },
+        { q: "هي الموجة التي تتذبذب عمودياً على اتجاه انتشار الموجة:", options: ["موجات كهرومغناطيسية", "موجات مستعرضة", "موجات طولية", "جميع ما سبق"], a: 1, cat: 'mix_only' },
+        { q: "عندما تتكون نبضة ذات سعة أكبر عندما تلتقي نبضتان تسمى هذه النبضة:", options: ["البطن", "العقدة", "القاع", "لا شيء مما ذكر"], a: 0, cat: 'mix_only' },
+        { q: "المسافة بين قمتين متتاليتين أو قاعين متتاليين تساوي:", options: ["التردد", "الزمن الدوري", "الطول الموجي", "سعة الموجة"], a: 2, cat: 'mix_only' },
+        { q: "انتقال الضغط خلال المادة نتيجة اهتزاز الأجسام هو:", options: ["أمواج الراديو", "أمواج الحبل", "أمواج الضوء", "أمواج الصوت"], a: 3, cat: 'mix_only' },
+        { q: "كلما زادت درجة الحرارة في الجو فإن سرعة الصوت:", options: ["تزداد", "تقل", "تبقى ثابتة", "لا يمكن التنبؤ"], a: 0, cat: 'mix_only' },
+        { q: "معظم الأشخاص يسمعون الأصوات التي ترددها بوحدة Hz:", options: ["5 - 10.000", "20 - 20.000", "30 - 30.000", "جميع الترددات"], a: 1, cat: 'mix_only' },
+        { q: "مقياس لوغاريتمي لقياس سعات التغير في الضغط:", options: ["حدة الصوت", "علو الصوت", "مستوى الصوت", "سرعة الصوت"], a: 2, cat: 'mix_only' },
+        { q: "عند ابتعاد مصدر الصوت من كاشف ثابت فإن حدة الصوت:", options: ["تزداد", "تنقص", "لا تتغير", "لا شيء مما سبق"], a: 1, cat: 'mix_only' },
+        { q: "عند اقتراب مصدر الصوت من كاشف ثابت فإن الطول الموجي:", options: ["يزداد", "ينقص", "لا تتغير", "لا شيء مما سبق"], a: 1, cat: 'mix_only' },
+        { q: "كواشف الرادار من تطبيقات:", options: ["تأثير دوبلر", "قانون نيوتن", "تأثير كومبتون", "قانون كولوم"], a: 0, cat: 'mix_only' },
+        { q: "أنواع الأعمدة الهوائية:", options: ["مغلقة", "مفتوحة", "أ و ب صحيحة", "لا شيء مما سبق"], a: 2, cat: 'mix_only' },
+        { q: "يسير الضوء في خطوط:", options: ["مستقيمة", "منحنية", "دائرية", "حلزونية"], a: 0, cat: 'mix_only' },
+        { q: "الشمس والقمر تعتبر من مصادر الضوء:", options: ["الطبيعية", "الصناعية", "الطبيعية والصناعية", "لا شيء مما ذكر"], a: 0, cat: 'mix_only' },
+        { q: "وحدة قياس التدفق الضوئي هي:", options: ["اللومن", "اللوكس", "الكاندلا", "نيوتن"], a: 0, cat: 'mix_only' },
+        { q: "وحدة قياس الاستضاءة هي:", options: ["اللومن", "اللوكس", "الكاندلا", "نيوتن"], a: 1, cat: 'mix_only' },
+        { q: "انحناء الضوء حول الحواجز هو:", options: ["الحيود", "الانكسار", "الانعكاس", "الاستقطاب"], a: 0, cat: 'mix_only' },
+        { q: "الألوان (أحمر، أخضر، أزرق) تسمى:", options: ["الألوان الأساسية", "الألوان الثانوية", "الألوان المتتامة", "ألوان الطيف"], a: 0, cat: 'mix_only' },
+        { q: "إنتاج ضوء يتذبذب في مستوى واحد هو:", options: ["الحيود", "الانكسار", "الانعكاس", "الاستقطاب"], a: 3, cat: 'mix_only' },
+        { q: "إذا كان محورا مرشحي الاستقطاب متعامدين فإن الضوء:", options: ["ينفذ", "لا ينفذ", "ينفذ جزئياً", "ينعكس"], a: 1, cat: 'mix_only' },
+        { q: "تنتقل جميع ألوان الضوء في الفراغ بنفس:", options: ["السرعة", "الطول الموجي", "التردد", "الإزاحة"], a: 0, cat: 'mix_only' },
+        { q: "إذا كان محورا مرشحي الاستقطاب متوازيين فإن الضوء:", options: ["ينفذ", "لا ينفذ", "ينفذ جزئياً", "ينعكس"], a: 0, cat: 'mix_only' },
+        { q: "إذا سقط شعاع ضوئي بزاوية 60 فإن زاوية الانعكاس:", options: ["تساوي 60", "لا تساوي", "أقل من", "أكبر من"], a: 0, cat: 'mix_only' },
+        { q: "الانعكاس غير المنتظم يحدث على الأسطح:", options: ["الخشنة", "الملساء", "المرايا", "جميع ما سبق"], a: 0, cat: 'mix_only' },
+        { q: "من الأمثلة على الانعكاس المنتظم:", options: ["المرايا", "الجدار", "الكتاب", "الطاولة"], a: 0, cat: 'mix_only' },
+        { q: "مصدر الأشعة الضوئية التي ستعكس عن سطح مرآة هو:", options: ["الجسم", "الصورة", "الشعاع الساقط", "الشعاع المنعكس"], a: 0, cat: 'mix_only' },
+        { q: "تكوّن المرايا المستوية صوراً:", options: ["خيالية", "معكوسة جانبياً", "معتدلة", "جميع ما سبق"], a: 3, cat: 'mix_only' },
+        { q: "إذا وضع جسم في البؤرة لمرآة مقعرة، فأين تتكون صورته؟", options: ["في اللانهاية", "في البؤرة", "في مركز التكور", "خلف المرآة"], a: 0, cat: 'mix_only' },
+        { q: "إذا كان موقع الجسم بين المرآة المقعرة والبؤرة، فستكون الصورة:", options: ["خيالية مكبرة", "حقيقية مكبرة", "خيالية مصغرة", "حقيقية مصغرة"], a: 0, cat: 'mix_only' },
+        { q: "تنص معادلة المرايا على أن:", options: ["1/f = 1/do + 1/di", "f = 1/do + di", "1/f = do + 1/di", "1/f = do + di"], a: 0, cat: 'mix_only' },
+        { q: "في المرآة المقعرة إذا كان موقع الجسم في مركز التكور (C)، فستكون الصورة:", options: ["حقيقية مساوية", "حقيقية مكبرة", "خيالية مصغرة", "خيالية مكبرة"], a: 0, cat: 'mix_only' },
+        { q: "تكون المرايا المحدبة صوراً:", options: ["خيالية", "مصغرة", "معتدلة", "جميع ما سبق"], a: 3, cat: 'mix_only' },
+        { q: "سطح عاكس، حوافه منحنية بعيداً عن المشاهد:", options: ["مرآة محدبة", "مرآة مقعرة", "مرآة مستوية", "لا شيء مما ذكر"], a: 0, cat: 'mix_only' },
+        { q: "الزاوية المحصورة بين العمود المقام والشعاع الساقط:", options: ["زاوية السقوط", "زاوية الانكسار", "زاوية الانعكاس", "لا شيء مما ذكر"], a: 0, cat: 'mix_only' },
+        { q: "عندما ينتقل الضوء من الماء إلى الهواء (أقل كثافة) فإن الضوء:", options: ["ينحرف مقترباً", "ينحرف مبتعداً", "لا ينحرف", "ينعكس كلياً"], a: 1, cat: 'mix_only' },
+        { q: "زاوية سقوط في الوسط الأكبر كثافة تقابلها زاوية انكسار مقدارها 90:", options: ["زاوية السقوط", "زاوية الحيود", "زاوية الانعكاس", "الزاوية الحرجة"], a: 3, cat: 'mix_only' },
+        { q: "من التطبيقات المهمة التقنية للانعكاس الكلي الداخلي:", options: ["العدسات", "المنشور الزجاجي", "الألياف البصرية", "المرايا الكروية"], a: 2, cat: 'mix_only' },
+        { q: "أي ألوان الضوء ينحرف أكبر ما يمكن عندما يمر عبر المنشور؟", options: ["الأحمر", "الأخضر", "الأصفر", "البنفسجي"], a: 3, cat: 'mix_only' },
+        { q: "تحليل الضوء الأبيض إلى ألوان الطيف السبعة عند مروره خلال منشور زجاجي تدعى ظاهرة:", options: ["الحيود", "التفريق", "الاستقطاب", "الانعكاس"], a: 1, cat: 'mix_only' },
+        { q: "العدسة الأكثر سمكاً عند الأطراف مما عند الوسط تدعى عدسة:", options: ["محدبة", "مقعرة", "مستوية", "لا لونية"], a: 1, cat: 'mix_only' },
+        { q: "يطلق على عدم قدرة العدسة الكروية على تجميع الأشعة المتوازية في نقطة واحدة:", options: ["الزوغان الكروي", "تكوين الصورة الوهمية", "الزوغان اللوني", "تشتت العدسة"], a: 0, cat: 'mix_only' },
+        { q: "يعالج طول النظر بواسطة عدسات:", options: ["محدبة", "مقعرة", "أسطوانية", "لا لونية"], a: 0, cat: 'mix_only' },
+        { q: "الشخص المصاب بعيب قصر النظر تتكون الصورة لديه:", options: ["على الشبكية", "أمام الشبكية", "خلف الشبكية", "في المنطقة العمياء"], a: 1, cat: 'mix_only' },
+        { q: "جهاز يستخدم في مشاهدة الأجسام الصغيرة جداً:", options: ["التلسكوب", "آلة التصوير", "المنظار", "الميكروسكوب"], a: 3, cat: 'mix_only' },
+        { q: "يؤثر المجال الكهربائي بقوة 2x10⁻⁴N في شحنة 5x10⁻⁶C، شدة المجال تساوي:", options: ["40 N/C", "6 N/C", "5 N/C", "50 N/C"], a: 0, cat: 'mix_only' },
+        { q: "إذا وضع جسم طوله 1m أمام مرآة مستوية وعلى بعد 2m فكم يكون طول الصورة؟", options: ["1m", "2m", "3m", "4m"], a: 0, cat: 'mix_only' },
+        { q: "الترتيب الصحيح لمعادلة الزمن الدوري لبندول بسيط لحساب طوله:", options: ["l = gT²/4π²", "l = 4π²g/T²", "l = gT/4π²", "l = gT/2π"], a: 0, cat: 'mix_only' },
+        { q: "ما تردد موجة زمنها الدوري 3s؟", options: ["0.3 Hz", "30 Hz", "0.03 Hz", "3 Hz"], a: 0, cat: 'mix_only' },
+        { q: "قطعت موجة صوتية ملعب كرة قدم طوله 91.4m خلال 0.271s ما مقدار سرعة الموجة؟", options: ["373m/s", "337m/s", "337m/s²", "333m/s"], a: 1, cat: 'mix_only' },
+        { q: "احسب الطول الموجي لموجة تبلغ سرعتها 300m/s وترددها 150Hz:", options: ["0.5m", "2m", "2Hz", "0.5Hz"], a: 1, cat: 'mix_only' },
+        { q: "عند ثبوت درجة الحرارة، إذا زاد ضغط الغاز فإن حجمه:", options: ["يزداد", "ينقص", "يساوي صفر", "لا يتغير"], a: 1, cat: 'mix_only' },
+        { q: "ينبعث ضوء برتقالي طوله الموجي 596nm، والمسافة بين الشقين 1.9x10⁻⁵m، وبعد الشاشة 0.6m. ما المسافة (x)؟", options: ["0.018m", "18m", "81m", "0.081m"], a: 0, cat: 'mix_only' }
+
+    ];
+
+    let currentModeQuestions = [];
+    let score = 0;
+    let answeredCount = 0;
+
+    function startQuiz(mode) {
+        // تصفية الأسئلة بناءً على اختيار المستخدم
+        if (mode === 'mix') {
+            // الكوكتيل يجمع كل شيء
+            currentModeQuestions = [...fullDB];
+        } else if (mode === 'problems') {
+            // المسائل فقط (الحصرية)
+            currentModeQuestions = fullDB.filter(item => item.cat === 'prob');
+        } else if (mode === 'definitions') {
+            // التعاريف فقط (الحصرية)
+            currentModeQuestions = fullDB.filter(item => item.cat === 'def');
+        }
+
+        // إخفاء القائمة وإظهار الاختبار
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('quizInterface').style.display = 'block';
+
+        shuffleAndRestart();
+    }
+
+    function returnToMenu() {
+        document.getElementById('quizInterface').style.display = 'none';
+        document.getElementById('startScreen').style.display = 'block';
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('resultStamp').style.display = 'none';
+        score = 0;
+        document.getElementById('scoreDisplay').textContent = '0';
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function shuffleAndRestart() {
+        // تأثير اهتزاز بسيط
+        document.querySelector('.newspaper-container').style.transform = 'scale(0.99)';
+        setTimeout(() => {
+            document.querySelector('.newspaper-container').style.transform = 'scale(1)';
+            shuffleArray(currentModeQuestions);
+            resetQuiz();
+        }, 300);
+    }
+
+    function resetQuiz() {
+        score = 0;
+        answeredCount = 0;
+        document.getElementById('scoreDisplay').textContent = '0';
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('resultStamp').style.display = 'none';
+        renderQuestions();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('quizContent');
+        container.innerHTML = '';
+        
+        if (currentModeQuestions.length === 0) {
+            container.innerHTML = '<div style="text-align:center; font-weight:bold;">لا توجد أسئلة في هذا القسم حالياً</div>';
+            return;
+        }
+
+        currentModeQuestions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'article-card';
+            
+            let optionsHTML = '';
+            item.options.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label class="opt-label" onclick="handleAnswer(this, ${item.a}, ${optIndex}, event)">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            // تحديد نوع السؤال للعرض فقط
+            let tagText = "";
+            if(item.cat === 'def') tagText = "تعريف";
+            else if(item.cat === 'prob') tagText = "مسألة";
+            else tagText = "عام";
+
+            card.innerHTML = `
+                <div class="q-number">سؤال ${index + 1} <span class="q-tag">${tagText}</span></div>
+                <div class="q-text">${item.q}</div>
+                <div class="options-list" id="q-${index}">
+                    ${optionsHTML}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function spawnDust(x, y) {
+        const particleCount = 8;
+        for (let i = 0; i < particleCount; i++) {
+            const el = document.createElement('div');
+            el.className = 'dust-particle';
+            const mx = (Math.random() - 0.5) * 100 + 'px';
+            const my = (Math.random() * -100) - 20 + 'px';
+            const size = Math.random() * 8 + 4 + 'px';
+            el.style.width = size;
+            el.style.height = size;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.setProperty('--mx', mx);
+            el.style.setProperty('--my', my);
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+    }
+
+    window.handleAnswer = function(label, correctIndex, selectedIndex, event) {
+        const list = label.parentElement;
+        if (list.classList.contains('locked')) return;
+        list.classList.add('locked');
+
+        spawnDust(event.pageX, event.pageY);
+
+        label.classList.add('checked');
+        const allLabels = list.querySelectorAll('.opt-label');
+
+        if (selectedIndex === correctIndex) {
+            label.classList.add('correct');
+            score++;
+        } else {
+            label.classList.add('wrong');
+            allLabels[correctIndex].classList.add('correct');
+        }
+
+        allLabels.forEach(l => l.classList.add('disabled'));
+        document.getElementById('scoreDisplay').textContent = score;
+        answeredCount++;
+
+        if (answeredCount === currentModeQuestions.length) {
+            setTimeout(showFinalResult, 1500);
+        }
+    };
+
+    function showFinalResult() {
+        const overlay = document.getElementById('overlay');
+        const stamp = document.getElementById('resultStamp');
+        
+        overlay.style.display = 'block';
+        stamp.style.display = 'block';
+        
+        const percent = (score / currentModeQuestions.length) * 100;
+        
+        if (percent >= 90) {
+            stamp.textContent = "ممتاز\n" + Math.round(percent) + "%";
+            stamp.style.borderColor = "#2e7d32";
+            stamp.style.color = "#2e7d32";
+        } else if (percent >= 60) {
+            stamp.textContent = "ناجح\n" + Math.round(percent) + "%";
+            stamp.style.borderColor = "#1565c0";
+            stamp.style.color = "#1565c0";
+        } else {
+            stamp.textContent = "راسب\n" + Math.round(percent) + "%";
+            stamp.style.borderColor = "#c62828";
+            stamp.style.color = "#c62828";
+        }
+    }
+
+    function closeResult() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('resultStamp').style.display = 'none';
+    }
+
+</script>
+
+</body>
+</html>
